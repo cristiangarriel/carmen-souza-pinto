@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#02041a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>OS PARÇAS 16-BIT</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;height:100%;background:#02041a;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+  body{display:flex;align-items:center;justify-content:center;font-family:monospace}
+  #game{image-rendering:pixelated;image-rendering:crisp-edges;display:block;background:#000;box-shadow:0 0 40px rgba(40,90,255,.35)}
+  body.portrait{align-items:flex-start;padding-top:max(12px,env(safe-area-inset-top))}
+  #touch{display:none;position:fixed;inset:0;pointer-events:none;z-index:5}
+  body.touch #touch{display:block}
+  #stick{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;
+    background:rgba(20,40,140,.35);border:3px solid rgba(120,170,255,.55);pointer-events:auto;touch-action:none}
+  #knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(150,200,255,.55);border:3px solid rgba(255,255,255,.6)}
+  #btns{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));width:190px;height:150px;pointer-events:none}
+  .b{position:absolute;width:66px;height:66px;border-radius:50%;pointer-events:auto;touch-action:none;
+    font:bold 13px monospace;color:#fff;text-shadow:2px 2px 0 #000;border:3px solid rgba(255,255,255,.65);display:flex;align-items:center;justify-content:center;text-align:center;line-height:1}
+  .b.on{filter:brightness(1.6);transform:scale(.93)}
+  #bA{right:0;bottom:0;background:rgba(230,60,80,.6)}
+  #bB{right:74px;bottom:-4px;background:rgba(60,200,110,.6)}
+  #bC{right:30px;bottom:74px;background:rgba(240,190,40,.65)}
+  .s{position:absolute;top:calc(15vh + 6px);opacity:.75;pointer-events:auto;touch-action:none;background:rgba(20,30,90,.7);color:#fff;
+    border:2px solid rgba(255,255,255,.5);font:bold 12px monospace;padding:7px 10px;border-radius:6px}
+  #bStart{right:max(10px,env(safe-area-inset-right))}
+  #bMute{right:calc(max(10px,env(safe-area-inset-right)) + 74px)}
+  #bFull{right:calc(max(10px,env(safe-area-inset-right)) + 124px)}
+  body.portrait .s{top:auto;bottom:190px}
+  #load{position:fixed;color:#7fd8ff;font:bold 16px monospace;letter-spacing:2px}
+</style>
+</head>
+<body>
+<div id="load">CARREGANDO...</div>
+<canvas id="game" width="384" height="216"></canvas>
+<div id="touch">
+  <div id="stick"><div id="knob"></div></div>
+  <div id="btns">
+    <div class="b" id="bA" data-k="punch">SOCO</div>
+    <div class="b" id="bB" data-k="jump">PULO</div>
+    <div class="b" id="bC" data-k="special">ESPE<br>CIAL</div>
+  </div>
+  <div class="s" id="bStart" data-k="start">START</div>
+  <div class="s" id="bMute">SOM</div>
+  <div class="s" id="bFull">TELA</div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
