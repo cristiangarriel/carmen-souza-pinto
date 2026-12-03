@@ -289,17 +289,17 @@ function scheduleMusic() {
 
 /* ---------- personagens ---------- */
 const HEROES = [
-  { id: 'cruzado', name: 'BRAÇO CRUZADO', head: 'head1', full: 'full1', win: 'win1',
+  { id: 'cruzado', name: 'MURILO', head: 'head1', full: 'full1', win: 'win1',
     skin: ['#e3a46e', '#b26c3c'], shirt: ['#f4f4f6', '#b9bdcc'], sleeve: 'short', logo: true,
     pants: ['#3f72d4', '#244698'], shoe: ['#f6f6f6', '#9ba1b6', '#28306e'],
     torsoW: 20, hipW: 15, armW: 7, legW: 7, hp: 130, speed: 1.1, power: 1.3,
     special: 'TERREMOTO', stats: [5, 2, 5], quote: 'BRAÇOS CRUZADOS, NERVOS DE AÇO.' },
-  { id: 'punho', name: 'PUNHO DE AÇO', head: 'head2', full: 'full2', win: 'win2',
+  { id: 'punho', name: 'CRISTIAN', head: 'head2', full: 'full2', win: 'win2',
     skin: ['#e8a974', '#b5704a'], shirt: ['#282e6a', '#151940'], sleeve: 'short', collar: true, chestX: true,
     pants: ['#ecdcbc', '#b7a17a'], shoe: ['#f6f6f6', '#9ba1b6', '#28306e'],
     torsoW: 18, hipW: 14, armW: 7, legW: 7, hp: 105, speed: 1.35, power: 1.12,
     special: 'PUNHO TORNADO', stats: [4, 4, 3], quote: 'UM SOCO, UM SORRISO.' },
-  { id: 'joinha', name: 'JOINHA', head: 'head3', full: 'full3', win: 'win3',
+  { id: 'joinha', name: 'GARRIEL', head: 'head3', full: 'full3', win: 'win3',
     skin: ['#d99a66', '#a5663c'], shirt: ['#2f4099', '#1a2463'], sleeve: 'long', jacket: true, inner: '#f2a6a0',
     pants: ['#d6ad74', '#a07a46'], shoe: ['#f6f6f6', '#9ba1b6', '#28306e'],
     torsoW: 19, hipW: 14, armW: 7, legW: 6, hp: 95, speed: 1.6, power: 0.95,
