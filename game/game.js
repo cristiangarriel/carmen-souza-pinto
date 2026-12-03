@@ -198,20 +198,58 @@ cv.addEventListener('pointerdown', e => {
 
 /* ---------- áudio (chiptune via WebAudio) ---------- */
 let actx = null, master, musGain, sfxGain, noiseBuf, muted = false;
-function initAudio() {
-  if (actx) { if (actx.state === 'suspended') actx.resume(); return; }
-  const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) return;
-  actx = new AC();
-  master = actx.createGain(); master.gain.value = 0.55; master.connect(actx.destination);
-  musGain = actx.createGain(); musGain.gain.value = 0.32; musGain.connect(master);
-  sfxGain = actx.createGain(); sfxGain.gain.value = 0.7; sfxGain.connect(master);
-  noiseBuf = actx.createBuffer(1, actx.sampleRate, actx.sampleRate);
-  const d = noiseBuf.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  if (Music.pending) playMusic(Music.pending);
+try { muted = localStorage.getItem('parcas_mute') === '1'; } catch (_) {}
+// WAV silencioso em loop: no iPhone faz o áudio tocar mesmo com a chave de silencioso ligada
+function silentWavURL() {
+  const sr = 8000, n = sr / 2, b = new ArrayBuffer(44 + n), v = new DataView(b);
+  const w = (o, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+  w(36, 'data'); v.setUint32(40, n, true); for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+  return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
 }
-function toggleMute() { muted = !muted; if (master) master.gain.value = muted ? 0 : 0.55; }
+let silentEl = null;
+function unlockIOS() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {}
+  try {
+    if (!silentEl) { silentEl = new Audio(silentWavURL()); silentEl.loop = true; silentEl.setAttribute('playsinline', ''); silentEl.volume = 0.01; }
+    if (silentEl.paused) { const pr = silentEl.play(); if (pr) pr.catch(() => {}); }
+  } catch (_) {}
+  if (actx) {
+    // toca um buffer vazio dentro do gesto para destravar o WebAudio
+    const src = actx.createBufferSource(); src.buffer = actx.createBuffer(1, 1, 22050); src.connect(actx.destination); src.start(0);
+    if (actx.state !== 'running') actx.resume().catch(() => {});
+  }
+}
+function initAudio() {
+  if (!actx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    actx = new AC();
+    master = actx.createGain(); master.gain.value = muted ? 0 : VOL; master.connect(actx.destination);
+    musGain = actx.createGain(); musGain.gain.value = 0.34; musGain.connect(master);
+    sfxGain = actx.createGain(); sfxGain.gain.value = 0.75; sfxGain.connect(master);
+    noiseBuf = actx.createBuffer(1, actx.sampleRate, actx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    if (!Music.pending && G.scene === 'title') Music.pending = 'title';
+    if (Music.pending) playMusic(Music.pending);
+  }
+  unlockIOS();
+}
+const VOL = 0.7;
+['touchstart', 'touchend', 'click', 'pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, initAudio, { capture: true, passive: true }));
+document.addEventListener('visibilitychange', () => {
+  if (!actx) return;
+  if (document.hidden) actx.suspend().catch(() => {}); else actx.resume().catch(() => {});
+});
+function toggleMute() {
+  muted = !muted;
+  if (master) master.gain.value = muted ? 0 : VOL;
+  if (silentEl) { if (muted) silentEl.pause(); else silentEl.play().catch(() => {}); }
+  const b = document.getElementById('bMute'); if (b) b.textContent = muted ? 'SOM OFF' : 'SOM ON';
+  try { localStorage.setItem('parcas_mute', muted ? '1' : '0'); } catch (_) {}
+}
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 function tone(f, dur, type = 'square', vol = 0.2, slideTo = 0, t = 0, dest = sfxGain) {
   if (!actx) return;
@@ -246,6 +284,7 @@ function sfx(n) {
     case 'confirm': [67, 72, 76, 79].forEach((m, i) => tone(mtof(m), 0.12, 'square', 0.13, 0, actx.currentTime + i * 0.07)); break;
     case 'ko': [72, 67, 63, 60, 55].forEach((m, i) => tone(mtof(m), 0.14, 'square', 0.14, 0, actx.currentTime + i * 0.09)); break;
     case 'hurt': tone(300, 0.15, 'sawtooth', 0.15, 120); break;
+    case 'ready': [79, 84, 91].forEach((m, i) => tone(mtof(m), 0.1, 'square', 0.1, 0, actx.currentTime + i * 0.05)); break;
     case 'win': [60, 64, 67, 72, 67, 72, 76, 79, 84].forEach((m, i) => tone(mtof(m), 0.16, 'square', 0.14, 0, actx.currentTime + i * 0.11)); break;
   }
 }
@@ -608,7 +647,7 @@ function damage(t, dmg, kb, kd, src) {
   spark(t.x - Math.sign(kb || 1) * 6, t.z - t.h - 34 * sc + rnd(-4, 4), kd);
   G.hitstop = kd ? 6 : 3;
   sfx(kd ? 'heavy' : 'hit');
-  if (src && src.hero) { G.score += 10; src.energy = Math.min(100, src.energy + 5); }
+  if (src && src.hero) { G.score += 10; const was = src.energy; src.energy = Math.min(100, src.energy + 5); if (was < 50 && src.energy >= 50) sfx('ready'); }
   if (t.hero) sfx('hurt');
   if (!t.hero) { G.lastEnemy = t; G.lastEnemyT = 150; }
   if (t.hp <= 0) kd = true;
@@ -1225,9 +1264,11 @@ Promise.all(['full1', 'full2', 'full3', 'head1', 'head2', 'head3'].map(n => load
     for (const d of [...HEROES, ...Object.values(BOTS)]) for (const p of Object.keys(POSES)) frame(d, p);
     document.getElementById('load').remove();
     G.scene = 'title';
+    playMusic('title');
+    const mb = document.getElementById('bMute'); if (mb) mb.textContent = muted ? 'SOM OFF' : 'SOM ON';
     requestAnimationFrame(loop);
   })
   .catch(err => { document.getElementById('load').textContent = 'ERRO AO CARREGAR: ' + err; });
 // expõe para testes automatizados
-window.__G = G; window.__DBG = { HEROES, BOTS, POSES, frame };
+window.__G = G; window.__DBG = { HEROES, BOTS, POSES, frame, audio: () => actx && { state: actx.state, music: Music.name, muted } };
 })();
